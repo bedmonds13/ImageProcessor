@@ -20,7 +20,9 @@ bool Image::Save(const std::string &filepath) {
 }
 
 void Image::Grayscale() {
-      for (int i = 0; i < width * height * channels; i++) {
+      if (channels < 3) return;
+
+      for (int i = 0; i < width * height * channels; i += channels) {
             unsigned char r = pixels[i];
             unsigned char g = pixels[i + 1];
             unsigned char b = pixels[i + 2];
@@ -35,6 +37,7 @@ void Image::Grayscale() {
 void Image::Blur3x3() {
       if (channels < 3) return;
       std::vector<unsigned char> copy = pixels;
+      std::vector<unsigned char> output = pixels;
 
       for (int y = 1; y < height - 1; ++y) {
             for (int x = 1; x < width - 1; ++x) {
@@ -47,12 +50,12 @@ void Image::Blur3x3() {
                               }
                         }
                         int dst = (y * width + x) * channels + c;
-                        copy[dst] = static_cast<unsigned char>(sum / 9);
+                        output[dst] = static_cast<unsigned char>(sum / 9);
                   }
             }
       }
 
-      pixels = std::move(copy);
+      pixels = std::move(output);
 }
 
 void Image::SobelEdges() {
